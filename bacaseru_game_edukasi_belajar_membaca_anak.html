@@ -1,0 +1,2038 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>BacaSeru - Petualangan Membaca Anak</title>
+  <meta name="description" content="Aplikasi game edukasi interaktif untuk membantu anak-anak SD belajar membaca, mengeja, dan menyusun kalimat dengan cara yang menyenangkan." />
+  <meta name="theme-color" content="#38bdf8" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="BacaSeru" />
+
+  <!-- Google Fonts: Fredoka & Nunito (Font ramah anak, bulat, mudah dibaca) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Fredoka', 'cursive', 'sans-serif'],
+            sans: ['Nunito', 'sans-serif'],
+          },
+          colors: {
+            skyBg: '#e0f2fe',
+            sunYellow: '#facc15',
+            grassGreen: '#4ade80',
+            warmOrange: '#fb923c',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Gaya Kustom Game Edukasi Ramah Anak */
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: linear-gradient(180deg, #7dd3fc 0%, #bae6fd 50%, #dcfce7 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    h1, h2, h3, .font-game {
+      font-family: 'Fredoka', cursive, sans-serif;
+    }
+
+    /* Tombol 3D ala Game */
+    .btn-game {
+      transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.12s ease;
+      box-shadow: 0 6px 0 rgba(0, 0, 0, 0.18);
+    }
+    .btn-game:hover:not(:disabled) {
+      transform: translateY(-2px);
+    }
+    .btn-game:active:not(:disabled) {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.18);
+    }
+
+    .btn-green {
+      background: linear-gradient(180deg, #4ade80 0%, #22c55e 100%);
+      box-shadow: 0 6px 0 #15803d;
+    }
+    .btn-green:active:not(:disabled) { box-shadow: 0 2px 0 #15803d; }
+
+    .btn-yellow {
+      background: linear-gradient(180deg, #fde047 0%, #facc15 100%);
+      box-shadow: 0 6px 0 #ca8a04;
+    }
+    .btn-yellow:active:not(:disabled) { box-shadow: 0 2px 0 #ca8a04; }
+
+    .btn-orange {
+      background: linear-gradient(180deg, #fdba74 0%, #fb923c 100%);
+      box-shadow: 0 6px 0 #c2410c;
+    }
+    .btn-orange:active:not(:disabled) { box-shadow: 0 2px 0 #c2410c; }
+
+    .btn-blue {
+      background: linear-gradient(180deg, #60a5fa 0%, #3b82f6 100%);
+      box-shadow: 0 6px 0 #1d4ed8;
+    }
+    .btn-blue:active:not(:disabled) { box-shadow: 0 2px 0 #1d4ed8; }
+
+    .btn-purple {
+      background: linear-gradient(180deg, #c084fc 0%, #a855f7 100%);
+      box-shadow: 0 6px 0 #7e22ce;
+    }
+    .btn-purple:active:not(:disabled) { box-shadow: 0 2px 0 #7e22ce; }
+
+    /* Animasi Awan & Karakter Mengambang */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+    }
+    .animate-float {
+      animation: floatSlow 3.5s ease-in-out infinite;
+    }
+
+    @keyframes cloudDrift {
+      0% { transform: translateX(-10%); }
+      50% { transform: translateX(10%); }
+      100% { transform: translateX(-10%); }
+    }
+    .animate-cloud {
+      animation: cloudDrift 16s ease-in-out infinite;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.7); opacity: 0; }
+      70% { transform: scale(1.06); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-6px); }
+      40%, 80% { transform: translateX(6px); }
+    }
+    .animate-shake {
+      animation: shake 0.4s ease-in-out;
+    }
+
+    /* Efek Gelombang Kolam Mancing */
+    .pond-water {
+      background: radial-gradient(circle at 30% 30%, #38bdf8 0%, #0284c7 65%, #0369a1 100%);
+      position: relative;
+      overflow: hidden;
+    }
+    .pond-water::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(rgba(255,255,255,0.22) 2px, transparent 2px);
+      background-size: 28px 28px;
+      pointer-events: none;
+    }
+
+    /* Pulse Mikrofon */
+    @keyframes pulseRing {
+      0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+      70% { transform: scale(1.05); box-shadow: 0 0 0 18px rgba(239, 68, 68, 0); }
+      100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+    }
+    .mic-recording {
+      animation: pulseRing 1.4s infinite;
+    }
+
+    /* Scrollbar halus */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: rgba(255,255,255,0.4); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb { background: #38bdf8; border-radius: 999px; }
+  </style>
+</head>
+<body class="text-slate-800 relative selection:bg-yellow-300">
+
+  <!-- Dekorasi Latar Belakang Pulau & Awan -->
+  <div class="fixed inset-0 pointer-events-none overflow-hidden z-0">
+    <!-- Matahari Ceria -->
+    <div class="absolute -top-10 -right-10 w-40 h-40 md:w-56 md:h-56 bg-yellow-300 rounded-full opacity-90 shadow-[0_0_60px_rgba(250,204,21,0.8)]"></div>
+    <!-- Awan -->
+    <div class="animate-cloud absolute top-8 left-6 opacity-80">
+      <svg width="130" height="55" viewBox="0 0 130 55" fill="none">
+        <path d="M28 45H102C114 45 123 36 123 25C123 14.5 114.5 6 104 6C101.5 6 99 6.5 96.8 7.4C92.4 2.8 86.2 0 79.3 0C67.4 0 57.5 8.5 55.4 19.8C53.2 18.9 50.8 18.4 48.2 18.4C39.2 18.4 31.8 25 30.4 33.6C29.6 33.4 28.8 33.3 28 33.3C18.6 33.3 11 39.2 11 45H28Z" fill="white"/>
+      </svg>
+    </div>
+    <div class="animate-cloud absolute top-24 right-16 opacity-70" style="animation-delay: -6s;">
+      <svg width="110" height="45" viewBox="0 0 130 55" fill="none">
+        <path d="M28 45H102C114 45 123 36 123 25C123 14.5 114.5 6 104 6C101.5 6 99 6.5 96.8 7.4C92.4 2.8 86.2 0 79.3 0C67.4 0 57.5 8.5 55.4 19.8C53.2 18.9 50.8 18.4 48.2 18.4C39.2 18.4 31.8 25 30.4 33.6C29.6 33.4 28.8 33.3 28 33.3C18.6 33.3 11 39.2 11 45H28Z" fill="white"/>
+      </svg>
+    </div>
+    <!-- Bukit Rumput Bawah -->
+    <div class="absolute bottom-0 left-0 right-0 h-28 bg-gradient-to-t from-emerald-500 to-green-400 rounded-t-[100%] scale-x-125 opacity-85"></div>
+  </div>
+
+  <!-- Toast / Pesan Notifikasi Non-Blocking (Pengganti alert) -->
+  <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 w-11/12 max-w-md pointer-events-none"></div>
+
+  <!-- Container Kanvas Konfeti -->
+  <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-50 hidden"></canvas>
+
+  <!-- APP ROOT CONTAINER -->
+  <main id="app" class="relative z-10 min-h-screen flex flex-col justify-between p-3 sm:p-5 max-w-5xl mx-auto">
+    <!-- Konten dirender dinamis oleh JavaScript -->
+  </main>
+
+  <!-- MODAL SETTING -->
+  <div id="settings-modal" class="fixed inset-0 z-40 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="bg-white border-4 border-sky-400 rounded-3xl w-full max-w-md p-6 shadow-2xl animate-pop relative">
+      <div class="flex items-center justify-between mb-5">
+        <div class="flex items-center gap-2">
+          <span class="text-3xl">⚙️</span>
+          <h2 id="set-title" class="text-2xl font-bold text-sky-700">Pengaturan Game</h2>
+        </div>
+        <button onclick="closeSettings()" class="w-10 h-10 rounded-full bg-rose-100 hover:bg-rose-200 text-rose-600 font-black text-xl flex items-center justify-center transition">✕</button>
+      </div>
+
+      <div class="space-y-4">
+        <!-- Pilihan Bahasa -->
+        <div class="bg-sky-50 p-3.5 rounded-2xl border-2 border-sky-200">
+          <label id="set-lang-label" class="block text-sm font-extrabold text-sky-800 mb-2">🌐 Bahasa Permainan / Language</label>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="btn-lang-id" onclick="setLanguage('id')" class="py-2.5 px-3 rounded-xl font-bold text-sm border-2 transition flex items-center justify-center gap-2">
+              <span>🇮🇩</span> Indonesia
+            </button>
+            <button id="btn-lang-en" onclick="setLanguage('en')" class="py-2.5 px-3 rounded-xl font-bold text-sm border-2 transition flex items-center justify-center gap-2">
+              <span>🇬🇧</span> English
+            </button>
+          </div>
+        </div>
+
+        <!-- Efek Suara -->
+        <div class="bg-amber-50 p-3.5 rounded-2xl border-2 border-amber-200 flex items-center justify-between">
+          <div>
+            <div id="set-sfx-label" class="font-extrabold text-amber-900 text-sm">🔊 Efek Suara (SFX)</div>
+            <div id="set-sfx-desc" class="text-xs text-amber-700">Suara klik, menang & bintang</div>
+          </div>
+          <button id="toggle-sfx" onclick="toggleSetting('sfx')" class="w-16 h-9 rounded-full p-1 transition-colors duration-200 flex items-center">
+            <span class="w-7 h-7 bg-white rounded-full shadow-md transform transition-transform duration-200"></span>
+          </button>
+        </div>
+
+        <!-- Kecepatan Pelafalan Suara -->
+        <div class="bg-emerald-50 p-3.5 rounded-2xl border-2 border-emerald-200">
+          <label id="set-speed-label" class="block text-sm font-extrabold text-emerald-900 mb-2">🐢 Kecepatan Suara Pembaca</label>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="btn-speed-slow" onclick="setSpeechSpeed('slow')" class="py-2 px-3 rounded-xl font-bold text-sm border-2 transition">
+              🐢 <span id="lbl-slow">Pelan (Belajar)</span>
+            </button>
+            <button id="btn-speed-normal" onclick="setSpeechSpeed('normal')" class="py-2 px-3 rounded-xl font-bold text-sm border-2 transition">
+              🐇 <span id="lbl-normal">Normal</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Mode Demo / Buka Semua Level -->
+        <div class="bg-purple-50 p-3.5 rounded-2xl border-2 border-purple-200 flex items-center justify-between">
+          <div>
+            <div id="set-demo-label" class="font-extrabold text-purple-900 text-sm">🔓 Mode Guru / Buka Semua Level</div>
+            <div id="set-demo-desc" class="text-xs text-purple-700">Akses langsung semua tahap</div>
+          </div>
+          <button id="toggle-unlockAll" onclick="toggleSetting('unlockAll')" class="w-16 h-9 rounded-full p-1 transition-colors duration-200 flex items-center">
+            <span class="w-7 h-7 bg-white rounded-full shadow-md transform transition-transform duration-200"></span>
+          </button>
+        </div>
+
+        <!-- Reset Progres -->
+        <div class="pt-2 flex flex-col sm:flex-row gap-2">
+          <button id="btn-reset-progress" onclick="confirmResetProgress()" class="flex-1 py-2.5 px-4 rounded-2xl bg-rose-100 hover:bg-rose-200 text-rose-700 font-extrabold text-sm border-2 border-rose-300 transition">
+            🔄 Reset Progres Bintang
+          </button>
+          <button id="btn-close-settings" onclick="closeSettings()" class="flex-1 btn-game btn-blue text-white py-2.5 px-4 rounded-2xl font-extrabold text-sm">
+            ✔ Simpan & Tutup
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL KONFIRMASI RESET (Custom Non-Blocking Modal) -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/65 backdrop-blur-sm p-4">
+    <div class="bg-white border-4 border-rose-400 rounded-3xl w-full max-w-sm p-6 text-center shadow-2xl animate-pop">
+      <div class="text-5xl mb-2">⚠️</div>
+      <h3 id="conf-title" class="text-xl font-bold text-slate-800 mb-2">Reset Semua Progres?</h3>
+      <p id="conf-desc" class="text-sm text-slate-600 mb-5">Semua bintang dan level yang terbuka akan kembali dari awal.</p>
+      <div class="flex gap-3">
+        <button onclick="closeConfirmModal()" id="conf-cancel" class="flex-1 py-2.5 rounded-2xl bg-slate-200 hover:bg-slate-300 font-extrabold text-slate-700">Batal</button>
+        <button onclick="executeResetProgress()" id="conf-yes" class="flex-1 py-2.5 rounded-2xl bg-rose-500 hover:bg-rose-600 text-white font-extrabold shadow-md">Ya, Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL PANDUAN INSTALASI APK / PWA -->
+  <div id="install-modal" class="fixed inset-0 z-40 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="bg-white border-4 border-emerald-400 rounded-3xl w-full max-w-md p-6 shadow-2xl animate-pop">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-xl font-bold text-emerald-700 flex items-center gap-2">📲 Pasang di HP (Seperti APK)</h3>
+        <button onclick="closeInstallModal()" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 font-bold">✕</button>
+      </div>
+      <p class="text-sm text-slate-600 mb-3 leading-relaxed">
+        Aplikasi <strong>BacaSeru</strong> dirancang ramah perangkat mobile dan dapat dipasang langsung ke layar utama HP anak tanpa kuota besar:
+      </p>
+      <ol class="text-sm text-slate-700 space-y-2 bg-emerald-50 p-4 rounded-2xl border border-emerald-200 list-decimal list-inside mb-4">
+        <li>Buka halaman aplikasi ini di <strong>Google Chrome</strong> (Android) atau <strong>Safari</strong> (iPhone).</li>
+        <li>Ketuk ikon <strong>Titik Tiga (⋮)</strong> di pojok kanan atas browser.</li>
+        <li>Pilih menu <strong>"Tambahkan ke Layar Utama" (Add to Home Screen / Install App)</strong>.</li>
+        <li>Ikon game <strong>BacaSeru</strong> akan muncul di layar HP dan siap dimainkan layar penuh!</li>
+      </ol>
+      <button onclick="closeInstallModal()" class="w-full btn-game btn-green text-white py-3 rounded-2xl font-extrabold">Mengerti, Siap Bermain!</button>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. KAMUS BAHASA (INDONESIA & ENGLISH)
+       ========================================================================= */
+    const I18N = {
+      id: {
+        tagline: "Petualangan Seru Belajar Membaca untuk Anak SD",
+        loginTab: "Masuk",
+        registerTab: "Daftar Baru",
+        guestBtn: "🚀 Masuk Cepat (Mode Tamu / Demo)",
+        username: "Nama Pengguna (Username)",
+        password: "Kata Sandi",
+        childName: "Nama Lengkap Anak",
+        grade: "Kelas SD",
+        chooseAvatar: "Pilih Karakter Petualang",
+        loginBtn: "Masuk ke Pulau Baca!",
+        registerBtn: "Buat Akun & Mulai!",
+        welcomeBack: "Halo Petualang,",
+        stars: "Bintang",
+        chooseGame: "Pilih Petualangan Membacamu!",
+        game1Title: "Susun Kata & Kalimat",
+        game1Desc: "Susun kartu suku kata & kata acak menjadi kalimat yang benar!",
+        game1Badge: "Puzzle Kata",
+        game2Title: "Mancing Kalimat",
+        game2Desc: "Pancing ikan di kolam ajaib, dengarkan, dan baca kalimatnya!",
+        game2Badge: "Kolam Kata",
+        game3Title: "Latihan Bicara & Eja",
+        game3Desc: "Belajar mengeja suku kata warna-warni & uji suara bacamu!",
+        game3Badge: "Suara & Eja",
+        backLobby: "Kembali ke Lobby",
+        selectLevel: "Pilih Level Petualangan",
+        playBtn: "MAIN SEKARANG!",
+        lockedText: "Selesaikan level sebelumnya",
+        level1Name: "Level 1: Suku Kata Dasar",
+        level2Name: "Level 2: Kata Benda & Hewan",
+        level3Name: "Level 3: Kalimat Sederhana",
+        level4Name: "Level 4: Cerita Pendek Seru",
+        questionOf: "Soal",
+        checkAnswer: "Periksa Jawaban",
+        clearAnswer: "Ulangi Susunan",
+        listenWord: "Dengarkan Suara",
+        tapFishHint: "Ketuk ikan yang berenang untuk memancing kalimat!",
+        fishCaught: "Hore! Ikan Tertangkap!",
+        readSentencePrompt: "Ayo baca kalimat ini dengan lantang, lalu pilih arti/gambar yang cocok:",
+        syllableBreakdown: "Pemenggalan Suku Kata:",
+        startSpeak: "🎤 Mulai Bicara / Rekam",
+        listeningSpeak: "🎙️ Mendengarkan suaramu... Ucapkan sekarang!",
+        manualReadBtn: "✔ Saya Sudah Membaca dengan Benar",
+        youSaid: "Terdeteksi diucapkan:",
+        levelComplete: "Hore! Level Selesai!",
+        gameOver: "Yah, Nyawa Habis! Ayo Coba Lagi!",
+        earnedStars: "Bintang Diperoleh",
+        nextLevel: "Level Berikutnya ➔",
+        retryLevel: "Main Ulang 🔄",
+        settingsTitle: "Pengaturan Game",
+        langLabel: "🌐 Bahasa Permainan / Language",
+        sfxLabel: "🔊 Efek Suara (SFX)",
+        sfxDesc: "Suara klik, menang & bintang",
+        speedLabel: "🐢 Kecepatan Suara Pembaca",
+        slowText: "Pelan (Belajar)",
+        normalText: "Normal",
+        demoLabel: "🔓 Mode Guru / Buka Semua Level",
+        demoDesc: "Akses langsung semua tahap",
+        resetBtn: "🔄 Reset Progres Bintang",
+        saveCloseBtn: "✔ Simpan & Tutup",
+        logout: "Keluar",
+        installHint: "📲 Pasang di HP",
+        correctMsg: "Hebat sekali! Jawabanmu benar! ⭐",
+        wrongMsg: "Hampir benar! Ayo periksa lagi ya 💪"
+      },
+      en: {
+        tagline: "Fun Reading Adventure Game for Elementary Kids",
+        loginTab: "Login",
+        registerTab: "Register",
+        guestBtn: "🚀 Quick Play (Guest / Demo Mode)",
+        username: "Username",
+        password: "Password",
+        childName: "Child's Full Name",
+        grade: "Elementary Grade",
+        chooseAvatar: "Choose Your Explorer Avatar",
+        loginBtn: "Enter Reading Island!",
+        registerBtn: "Create Account & Start!",
+        welcomeBack: "Hello Explorer,",
+        stars: "Stars",
+        chooseGame: "Choose Your Reading Adventure!",
+        game1Title: "Word & Sentence Puzzle",
+        game1Desc: "Arrange scrambled syllables & words into a complete sentence!",
+        game1Badge: "Word Puzzle",
+        game2Title: "Sentence Fishing",
+        game2Desc: "Catch swimming fish in the magic pond, listen, and read aloud!",
+        game2Badge: "Word Pond",
+        game3Title: "Speak & Spell Practice",
+        game3Desc: "Learn colorful syllable breakdowns & test your reading voice!",
+        game3Badge: "Voice & Spell",
+        backLobby: "Back to Lobby",
+        selectLevel: "Select Adventure Level",
+        playBtn: "PLAY NOW!",
+        lockedText: "Complete previous level",
+        level1Name: "Level 1: Basic Syllables",
+        level2Name: "Level 2: Animals & Objects",
+        level3Name: "Level 3: Simple Sentences",
+        level4Name: "Level 4: Short Story Sentences",
+        questionOf: "Stage",
+        checkAnswer: "Check Answer",
+        clearAnswer: "Reset Tiles",
+        listenWord: "Listen Audio",
+        tapFishHint: "Tap a swimming fish to reel in a sentence!",
+        fishCaught: "Yay! You Caught a Fish!",
+        readSentencePrompt: "Read this sentence aloud, then pick the matching picture/meaning:",
+        syllableBreakdown: "Syllable Breakdown:",
+        startSpeak: "🎤 Start Speaking / Mic",
+        listeningSpeak: "🎙️ Listening... Read the text aloud now!",
+        manualReadBtn: "✔ I Have Read It Aloud Correctly",
+        youSaid: "Detected speech:",
+        levelComplete: "Hooray! Level Complete!",
+        gameOver: "Out of Hearts! Let's Try Again!",
+        earnedStars: "Stars Earned",
+        nextLevel: "Next Level ➔",
+        retryLevel: "Play Again 🔄",
+        settingsTitle: "Game Settings",
+        langLabel: "🌐 Game Language / Bahasa",
+        sfxLabel: "🔊 Sound Effects (SFX)",
+        sfxDesc: "Click, win & star chimes",
+        speedLabel: "🐢 Voice Reader Speed",
+        slowText: "Slow (Learning)",
+        normalText: "Normal",
+        demoLabel: "🔓 Teacher Mode / Unlock All Levels",
+        demoDesc: "Access all stages immediately",
+        resetBtn: "🔄 Reset Star Progress",
+        saveCloseBtn: "✔ Save & Close",
+        logout: "Logout",
+        installHint: "📲 Install App",
+        correctMsg: "Awesome job! That's correct! ⭐",
+        wrongMsg: "Almost there! Let's check again 💪"
+      }
+    };
+
+    /* =========================================================================
+       2. BANK SOAL & KONTEN EDUKATIF (BAHASA INDONESIA & ENGLISH)
+       ========================================================================= */
+    const GAME_CONTENT = {
+      id: {
+        // GAME 1: SUSUN KATA & KALIMAT (PUZZLE)
+        puzzle: {
+          1: [
+            { target: "BUKU", hint: "📘 Benda untuk dibaca dan ditulis", pieces: ["BU", "KU", "MA"] },
+            { target: "BOLA", hint: "⚽ Mainan berbentuk bulat ditendang", pieces: ["LA", "BO", "SI"] },
+            { target: "MATA", hint: "👀 Panca indra untuk melihat", pieces: ["TA", "MA", "KU"] },
+            { target: "ROTI", hint: "🍞 Makanan lezat saat sarapan", pieces: ["TI", "RO", "BA"] }
+          ],
+          2: [
+            { target: "KUCING", hint: "🐱 Hewan lucu yang suka mengeong", pieces: ["CING", "KU", "RI"] },
+            { target: "SEPEDA", hint: "🚲 Kendaraan roda dua dikayuh", pieces: ["PE", "DA", "SE"] },
+            { target: "KELINCI", hint: "🐰 Hewan bertelinga panjang suka wortel", pieces: ["LIN", "KE", "CI"] },
+            { target: "MATAHARI", hint: "☀️ Bersinar terang di siang hari", pieces: ["HA", "MA", "RI", "TA"] }
+          ],
+          3: [
+            { target: "BUDI SUKA BACA", hint: "👦📖 Anak rajin membaca buku", pieces: ["BACA", "BUDI", "SUKA"] },
+            { target: "IBU MASAK NASI", hint: "👩‍🍳🍚 Kegiatan di dapur pagi hari", pieces: ["NASI", "IBU", "MASAK"] },
+            { target: "AYAM MAKAN JAGUNG", hint: "🐔🌽 Hewan ternak mematuk biji", pieces: ["JAGUNG", "MAKAN", "AYAM"] },
+            { target: "SAYA RAJIN BELAJAR", hint: "🎒✏️ Semangat menuntut ilmu", pieces: ["BELAJAR", "SAYA", "RAJIN"] }
+          ],
+          4: [
+            { target: "ADIK BERMAIN BOLA DI LAPANGAN", hint: "⚽🌳 Bermain bersama teman sore hari", pieces: ["BOLA", "ADIK", "LAPANGAN", "BERMAIN", "DI"] },
+            { target: "BURUNG TERBANG TINGGI DI LANGIT", hint: "🐦☁️ Mengepakkan sayap di udara", pieces: ["LANGIT", "BURUNG", "DI", "TINGGI", "TERBANG"] },
+            { target: "KITA HARUS MENJAGA KEBERSIHAN DESA", hint: "🏡🌿 Lingkungan bersih membuat sehat", pieces: ["DESA", "KITA", "KEBERSIHAN", "HARUS", "MENJAGA"] }
+          ]
+        },
+
+        // GAME 2: MANCING KALIMAT (FISHING READING)
+        fishing: {
+          1: [
+            { sentence: "INI IBU BUDI", emoji: "👩", options: [{ text: "Ibu sedang tersenyum", icon: "👩", correct: true }, { text: "Seekor gajah besar", icon: "🐘", correct: false }, { text: "Mobil balap merah", icon: "🏎️", correct: false }] },
+            { sentence: "BOLA ITU BULAT", emoji: "⚽", options: [{ text: "Bola untuk bermain", icon: "⚽", correct: true }, { text: "Pisang berwarna kuning", icon: "🍌", correct: false }, { text: "Rumah beratap merah", icon: "🏠", correct: false }] },
+            { sentence: "SAYA SUKA SUSU", emoji: "🥛", options: [{ text: "Segelas susu sehat", icon: "🥛", correct: true }, { text: "Buku tulis baru", icon: "📓", correct: false }, { text: "Sepatu sekolah", icon: "👟", correct: false }] }
+          ],
+          2: [
+            { sentence: "IKAN BERENANG DI KOLAM", emoji: "🐟", options: [{ text: "Ikan di dalam air", icon: "🐟", correct: true }, { text: "Burung di atas pohon", icon: "🐦", correct: false }, { text: "Kucing tidur di sofa", icon: "🐱", correct: false }] },
+            { sentence: "KAKAK MENYIRAM BUNGA", emoji: "🌻", options: [{ text: "Merawat tanaman bunga", icon: "🌻", correct: true }, { text: "Bermain layang-layang", icon: "🪁", correct: false }, { text: "Makan semangka manis", icon: "🍉", correct: false }] },
+            { sentence: "GAJAH MEMILIKI BELALAI PANJANG", emoji: "🐘", options: [{ text: "Hewan gajah besar", icon: "🐘", correct: true }, { text: "Kelinci melompat cepat", icon: "🐰", correct: false }, { text: "Kupu-kupu indah", icon: "🦋", correct: false }] }
+          ],
+          3: [
+            { sentence: "SITI MEMBACA BUKU CERITA DI PERPUSTAKAAN", emoji: "📚", options: [{ text: "Membaca buku di perpustakaan", icon: "📚", correct: true }, { text: "Berenang di kolam renang", icon: "🏊", correct: false }, { text: "Memasak sayur di dapur", icon: "🍲", correct: false }] },
+            { sentence: "PETANI MENANAM PADI DI SAWAH YANG LUAS", emoji: "🌾", options: [{ text: "Petani bekerja di sawah", icon: "🌾", correct: true }, { text: "Nelayan mencari ikan di laut", icon: "⛵", correct: false }, { text: "Dokter memeriksa pasien", icon: "🩺", correct: false }] },
+            { sentence: "MATAHARI TERBIT DARI SEBELAH TIMUR", emoji: "🌅", options: [{ text: "Pagi hari matahari terbit", icon: "🌅", correct: true }, { text: "Malam hari bulan bersinar", icon: "🌙", correct: false }, { text: "Hujan turun sangat deras", icon: "🌧️", correct: false }] }
+          ],
+          4: [
+            { sentence: "MEMBACA BUKU MEMBUAT KITA PINTAR DAN BANYAK ILMU", emoji: "🎓", options: [{ text: "Manfaat rajin membaca buku", icon: "🎓", correct: true }, { text: "Cara membuat kue coklat", icon: "🎂", correct: false }, { text: "Bermain game sepanjang malam", icon: "🎮", correct: false }] },
+            { sentence: "ANAK YANG RAJIN BELAJAR AKAN MERAIH CITA-CITA", emoji: "🚀", options: [{ text: "Semangat belajar meraih mimpi", icon: "🚀", correct: true }, { text: "Tidur siang di kamar", icon: "🛏️", correct: false }, { text: "Pergi memancing di sungai", icon: "🎣", correct: false }] },
+            { sentence: "TOLONG MENOLONG ADALAH PERBUATAN YANG MULIA", emoji: "🤝", options: [{ text: "Saling membantu sesama teman", icon: "🤝", correct: true }, { text: "Berlari mengelilingi lapangan", icon: "🏃", correct: false }, { text: "Menggambar pemandangan gunung", icon: "🏔️", correct: false }] }
+          ]
+        },
+
+        // GAME 3: LATIHAN BICARA & MENGEJA (VOICE & SYLLABLES)
+        speaking: {
+          1: [
+            { text: "BAJU BARU", syllables: ["BA", "JU", "•", "BA", "RU"], emoji: "👕" },
+            { text: "MEJA KAYU", syllables: ["ME", "JA", "•", "KA", "YU"], emoji: "🪑" },
+            { text: "TOPI SAYA", syllables: ["TO", "PI", "•", "SA", "YA"], emoji: "🧢" }
+          ],
+          2: [
+            { text: "SEKOLAH DASAR", syllables: ["SE", "KO", "LAH", "•", "DA", "SAR"], emoji: "🏫" },
+            { text: "KELINCI PUTIH", syllables: ["KE", "LIN", "CI", "•", "PU", "TIH"], emoji: "🐇" },
+            { text: "PELANGI INDAH", syllables: ["PE", "LA", "NGI", "•", "IN", "DAH"], emoji: "🌈" }
+          ],
+          3: [
+            { text: "SAYA SUKA MEMBACA BUKU", syllables: ["SA-YA", "SU-KA", "MEM-BA-CA", "BU-KU"], emoji: "📖" },
+            { text: "AYO BELAJAR BERSAMA TEMAN", syllables: ["A-YO", "BE-LA-JAR", "BER-SA-MA", "TE-MAN"], emoji: "👫" },
+            { text: "JAGA KEBERSIHAN LINGKUNGAN", syllables: ["JA-GA", "KE-BER-SIH-AN", "LING-KUNG-AN"], emoji: "🌱" }
+          ],
+          4: [
+            { text: "MEMBACA ADALAH JENDELA DUNIA", syllables: ["MEM-BA-CA", "A-DA-LAH", "JEN-DE-LA", "DU-NI-A"], emoji: "🌍" },
+            { text: "RAJIN PANGKAL PANDAI HEMAT PANGKAL KAYA", syllables: ["RA-JIN", "PANG-KAL", "PAN-DAI", "HE-MAT", "KA-YA"], emoji: "⭐" },
+            { text: "AKU BANGGA MENJADI ANAK INDONESIA", syllables: ["A-KU", "BANG-GA", "MEN-JA-DI", "A-NAK", "IN-DO-NE-SIA"], emoji: "🇮🇩" }
+          ]
+        }
+      },
+
+      en: {
+        puzzle: {
+          1: [
+            { target: "BOOK", hint: "📘 Something we read at school", pieces: ["BO", "OK", "AT"] },
+            { target: "FISH", hint: "🐟 Animal that swims in water", pieces: ["SH", "FI", "CA"] },
+            { target: "STAR", hint: "⭐ Shines bright in the night sky", pieces: ["AR", "ST", "UN"] },
+            { target: "TREE", hint: "🌳 Tall green plant with leaves", pieces: ["EE", "TR", "BO"] }
+          ],
+          2: [
+            { target: "APPLE", hint: "🍎 Sweet red or green fruit", pieces: ["PLE", "AP", "GO"] },
+            { target: "RABBIT", hint: "🐰 Cute animal with long ears", pieces: ["BIT", "RAB", "CAT"] },
+            { target: "SCHOOL", hint: "🏫 Place where kids study", pieces: ["OOL", "SCH", "PEN"] },
+            { target: "RAINBOW", hint: "🌈 Colorful arch in the sky", pieces: ["BOW", "RAIN", "SUN"] }
+          ],
+          3: [
+            { target: "I LOVE READING", hint: "📖 Enjoying a good story book", pieces: ["READING", "I", "LOVE"] },
+            { target: "THE SUN IS BRIGHT", hint: "☀️ Shining in the morning sky", pieces: ["BRIGHT", "THE", "IS", "SUN"] },
+            { target: "BIRDS CAN FLY HIGH", hint: "🐦 Moving in the sky with wings", pieces: ["HIGH", "BIRDS", "FLY", "CAN"] },
+            { target: "WE ARE GOOD FRIENDS", hint: "👫 Playing happily together", pieces: ["FRIENDS", "WE", "GOOD", "ARE"] }
+          ],
+          4: [
+            { target: "READING BOOKS MAKES US SMART EVERY DAY", hint: "🎓 Learning new knowledge from books", pieces: ["SMART", "READING", "DAY", "BOOKS", "US", "EVERY", "MAKES"] },
+            { target: "THE LITTLE CAT SLEEPS ON THE SOFA", hint: "🐱 Taking a cozy afternoon nap", pieces: ["SOFA", "THE", "CAT", "ON", "LITTLE", "SLEEPS", "THE"] },
+            { target: "ALWAYS KEEP OUR VILLAGE CLEAN AND GREEN", hint: "🌿 Caring for our environment", pieces: ["GREEN", "ALWAYS", "CLEAN", "KEEP", "VILLAGE", "OUR", "AND"] }
+          ]
+        },
+        fishing: {
+          1: [
+            { sentence: "THIS IS A RED APPLE", emoji: "🍎", options: [{ text: "A fresh red apple", icon: "🍎", correct: true }, { text: "A blue school bus", icon: "🚌", correct: false }, { text: "A cute puppy", icon: "🐶", correct: false }] },
+            { sentence: "THE BALL IS ROUND", emoji: "⚽", options: [{ text: "A round soccer ball", icon: "⚽", correct: true }, { text: "A yellow banana", icon: "🍌", correct: false }, { text: "A tall mountain", icon: "🏔️", correct: false }] },
+            { sentence: "I DRINK FRESH MILK", emoji: "🥛", options: [{ text: "A glass of milk", icon: "🥛", correct: true }, { text: "A wooden pencil", icon: "✏️", correct: false }, { text: "A green frog", icon: "🐸", correct: false }] }
+          ],
+          2: [
+            { sentence: "FISH SWIM IN THE POND", emoji: "🐟", options: [{ text: "Fish swimming in water", icon: "🐟", correct: true }, { text: "Bird sitting on a tree", icon: "🐦", correct: false }, { text: "Cat sleeping on bed", icon: "🐱", correct: false }] },
+            { sentence: "SHE WATERS THE FLOWERS", emoji: "🌻", options: [{ text: "Taking care of flowers", icon: "🌻", correct: true }, { text: "Flying a paper kite", icon: "🪁", correct: false }, { text: "Eating sweet watermelon", icon: "🍉", correct: false }] },
+            { sentence: "ELEPHANTS HAVE LONG TRUNKS", emoji: "🐘", options: [{ text: "A big gray elephant", icon: "🐘", correct: true }, { text: "A hopping white bunny", icon: "🐰", correct: false }, { text: "A colorful butterfly", icon: "🦋", correct: false }] }
+          ],
+          3: [
+            { sentence: "CHILDREN READ STORY BOOKS IN THE LIBRARY", emoji: "📚", options: [{ text: "Reading in the library", icon: "📚", correct: true }, { text: "Swimming in the pool", icon: "🏊", correct: false }, { text: "Cooking soup in kitchen", icon: "🍲", correct: false }] },
+            { sentence: "THE SUN RISES IN THE EAST EVERY MORNING", emoji: "🌅", options: [{ text: "Morning sunrise", icon: "🌅", correct: true }, { text: "Moon shining at night", icon: "🌙", correct: false }, { text: "Heavy rain falling", icon: "🌧️", correct: false }] },
+            { sentence: "FARMERS GROW RICE IN THE GREEN FIELD", emoji: "🌾", options: [{ text: "Working in the rice field", icon: "🌾", correct: true }, { text: "Sailing on the ocean", icon: "⛵", correct: false }, { text: "Painting a picture", icon: "🎨", correct: false }] }
+          ],
+          4: [
+            { sentence: "READING IS THE WINDOW TO THE WHOLE WORLD", emoji: "🌍", options: [{ text: "Discovering the world by reading", icon: "🌍", correct: true }, { text: "Baking a chocolate cake", icon: "🎂", correct: false }, { text: "Playing games all night", icon: "🎮", correct: false }] },
+            { sentence: "HELPING EACH OTHER MAKES OUR COMMUNITY STRONG", emoji: "🤝", options: [{ text: "Helping friends together", icon: "🤝", correct: true }, { text: "Running around the track", icon: "🏃", correct: false }, { text: "Sleeping in the afternoon", icon: "🛏️", correct: false }] },
+            { sentence: "STUDY HARD TODAY TO REACH YOUR BIG DREAMS", emoji: "🚀", options: [{ text: "Working hard for dreams", icon: "🚀", correct: true }, { text: "Fishing by the river", icon: "🎣", correct: false }, { text: "Eating ice cream", icon: "🍦", correct: false }] }
+          ]
+        },
+        speaking: {
+          1: [
+            { text: "BLUE SKY", syllables: ["BLUE", "•", "SKY"], emoji: "🌤️" },
+            { text: "BIG TREE", syllables: ["BIG", "•", "TREE"], emoji: "🌳" },
+            { text: "HAPPY CAT", syllables: ["HAP-PY", "•", "CAT"], emoji: "😺" }
+          ],
+          2: [
+            { text: "YELLOW BANANA", syllables: ["YEL-LOW", "•", "BA-NA-NA"], emoji: "🍌" },
+            { text: "LITTLE RABBIT", syllables: ["LIT-TLE", "•", "RAB-BIT"], emoji: "🐇" },
+            { text: "MAGIC ISLAND", syllables: ["MA-GIC", "•", "IS-LAND"], emoji: "🏝️" }
+          ],
+          3: [
+            { text: "I LOVE TO READ BOOKS", syllables: ["I", "LOVE", "TO", "READ", "BOOKS"], emoji: "📖" },
+            { text: "LET US LEARN TOGETHER", syllables: ["LET", "US", "LEARN", "TO-GETH-ER"], emoji: "👫" },
+            { text: "KEEP OUR NATURE CLEAN", syllables: ["KEEP", "OUR", "NA-TURE", "CLEAN"], emoji: "🌱" }
+          ],
+          4: [
+            { text: "READING IS A FUN ADVENTURE", syllables: ["READ-ING", "IS", "A", "FUN", "AD-VEN-TURE"], emoji: "🗺️" },
+            { text: "EVERY CHILD CAN LEARN TO READ", syllables: ["EV-ERY", "CHILD", "CAN", "LEARN", "TO", "READ"], emoji: "⭐" },
+            { text: "PRACTICE MAKES US BETTER EVERY DAY", syllables: ["PRAC-TICE", "MAKES", "US", "BET-TER", "EV-ERY", "DAY"], emoji: "🏆" }
+          ]
+        }
+      }
+    };
+
+    const AVATARS = ["🦁", "🐰", "🐼", "🦊", "🐯", "🐸", "🦄", "🐧"];
+
+    /* =========================================================================
+       3. STATE MANAJEMEN & PENYIMPANAN LOKAL (LOCALSTORAGE)
+       ========================================================================= */
+    const STORAGE_USERS_KEY = "bacaseru_users_v1";
+    const STORAGE_SESSION_KEY = "bacaseru_active_user_v1";
+    const STORAGE_SETTINGS_KEY = "bacaseru_settings_v1";
+
+    let settings = {
+      lang: "id",
+      sfx: true,
+      speechSpeed: "slow", // 'slow' (0.75) or 'normal' (1.0)
+      unlockAll: false
+    };
+
+    let currentUser = null; // { username, name, grade, avatar, stars, progress: { puzzle: {1:0, 2:0...}, fishing: {...}, speaking: {...} } }
+
+    // State Navigasi & Gameplay
+    let viewState = {
+      screen: "auth", // 'auth' | 'lobby' | 'levels' | 'play' | 'result'
+      authMode: "login", // 'login' | 'register'
+      selectedAvatar: "🦁",
+      selectedGame: null, // 'puzzle' | 'fishing' | 'speaking'
+      selectedLevel: 1,
+      // State Gameplay aktif
+      qIndex: 0,
+      hearts: 3,
+      sessionStars: 0,
+      correctCount: 0,
+      // Khusus Puzzle
+      puzzlePool: [],
+      puzzleBuilt: [],
+      // Khusus Fishing
+      fishCaught: false,
+      activeFishIdx: null,
+      // Khusus Speaking
+      isListening: false,
+      recognizedText: "",
+      // Hasil akhir level
+      lastWin: false,
+      lastStarsEarned: 0
+    };
+
+    /* =========================================================================
+       4. WEB AUDIO API SYNTHESIZER (EFEK SUARA TANPA FILE EKSTERNAL)
+       ========================================================================= */
+    let audioCtx = null;
+
+    function initAudio() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+    }
+
+    function playSound(type) {
+      if (!settings.sfx) return;
+      try {
+        initAudio();
+        if (!audioCtx) return;
+
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (type === "click") {
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.exponentialRampToValueAtTime(780, now + 0.08);
+          gain.gain.setValueAtTime(0.15, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+          osc.start(now);
+          osc.stop(now + 0.09);
+        } else if (type === "pop") {
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(340, now);
+          osc.frequency.exponentialRampToValueAtTime(620, now + 0.12);
+          gain.gain.setValueAtTime(0.18, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+          osc.start(now);
+          osc.stop(now + 0.12);
+        } else if (type === "correct") {
+          // Melodi ceria C5 - E5 - G5
+          const notes = [523.25, 659.25, 783.99];
+          notes.forEach((freq, idx) => {
+            const o = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            o.type = "triangle";
+            o.frequency.setValueAtTime(freq, now + idx * 0.09);
+            g.gain.setValueAtTime(0.2, now + idx * 0.09);
+            g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.09 + 0.25);
+            o.connect(g);
+            g.connect(audioCtx.destination);
+            o.start(now + idx * 0.09);
+            o.stop(now + idx * 0.09 + 0.25);
+          });
+        } else if (type === "wrong") {
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(220, now);
+          osc.frequency.linearRampToValueAtTime(150, now + 0.25);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+          osc.start(now);
+          osc.stop(now + 0.26);
+        } else if (type === "win") {
+          const fanfare = [523.25, 659.25, 783.99, 1046.50];
+          fanfare.forEach((freq, idx) => {
+            const o = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            o.type = "sine";
+            o.frequency.setValueAtTime(freq, now + idx * 0.11);
+            g.gain.setValueAtTime(0.22, now + idx * 0.11);
+            g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.11 + 0.4);
+            o.connect(g);
+            g.connect(audioCtx.destination);
+            o.start(now + idx * 0.11);
+            o.stop(now + idx * 0.11 + 0.4);
+          });
+        }
+      } catch (e) {
+        // Abaikan jika browser memblokir audio sebelum interaksi
+      }
+    }
+
+    /* =========================================================================
+       5. TEXT-TO-SPEECH (PEMBACA SUARA) & SPEECH RECOGNITION
+       ========================================================================= */
+    function speakText(text) {
+      playSound("click");
+      if (!("speechSynthesis" in window)) {
+        showToast(settings.lang === "id" ? "Browser tidak mendukung suara otomatis." : "Browser does not support text-to-speech.", "warn");
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = settings.lang === "id" ? "id-ID" : "en-US";
+      utterance.rate = settings.speechSpeed === "slow" ? 0.72 : 0.98;
+      utterance.pitch = 1.12; // Sedikit lebih ramah anak
+      window.speechSynthesis.speak(utterance);
+    }
+
+    let recognitionInstance = null;
+
+    function startSpeechRecognition(targetText) {
+      playSound("click");
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        showToast(
+          settings.lang === "id"
+            ? "Mikrofon otomatis tidak didukung browser ini. Gunakan tombol hijau 'Saya Sudah Membaca' di bawah!"
+            : "Speech recognition is not supported in this browser. Use the green 'I Have Read It' button below!",
+          "info"
+        );
+        return;
+      }
+
+      if (viewState.isListening && recognitionInstance) {
+        recognitionInstance.stop();
+        viewState.isListening = false;
+        render();
+        return;
+      }
+
+      try {
+        recognitionInstance = new SpeechRecognition();
+        recognitionInstance.lang = settings.lang === "id" ? "id-ID" : "en-US";
+        recognitionInstance.interimResults = false;
+        recognitionInstance.maxAlternatives = 1;
+
+        viewState.isListening = true;
+        viewState.recognizedText = "";
+        render();
+
+        recognitionInstance.onresult = (event) => {
+          const transcript = event.results[0][0].transcript;
+          viewState.recognizedText = transcript;
+          viewState.isListening = false;
+
+          // Evaluasi kemiripan kata sederhana
+          const cleanTarget = targetText.toLowerCase().replace(/[^a-z0-9\s]/g, "").trim();
+          const cleanSpoken = transcript.toLowerCase().replace(/[^a-z0-9\s]/g, "").trim();
+
+          const targetWords = cleanTarget.split(/\s+/);
+          const matchedWords = targetWords.filter(w => cleanSpoken.includes(w));
+          const ratio = matchedWords.length / targetWords.length;
+
+          if (ratio >= 0.5 || cleanSpoken === cleanTarget) {
+            handleQuestionSuccess();
+          } else {
+            playSound("wrong");
+            showToast(
+              settings.lang === "id"
+                ? `Terdengar: "${transcript}". Yuk coba baca lebih jelas lagi!`
+                : `Heard: "${transcript}". Let's try reading it more clearly!`,
+              "warn"
+            );
+            render();
+          }
+        };
+
+        recognitionInstance.onerror = () => {
+          viewState.isListening = false;
+          showToast(
+            settings.lang === "id"
+              ? "Suara kurang terdengar atau izin mikrofon ditolak. Bisa gunakan tombol konfirmasi manual."
+              : "Could not hear clearly or mic blocked. You can use the manual confirmation button.",
+            "warn"
+          );
+          render();
+        };
+
+        recognitionInstance.onend = () => {
+          viewState.isListening = false;
+          render();
+        };
+
+        recognitionInstance.start();
+      } catch (err) {
+        viewState.isListening = false;
+        render();
+      }
+    }
+
+    /* =========================================================================
+       6. HELPER NOTIFIKASI (TOAST) & KONFETI
+       ========================================================================= */
+    function showToast(message, type = "success") {
+      const container = document.getElementById("toast-container");
+      const toast = document.createElement("div");
+      const colors = {
+        success: "bg-emerald-500 border-emerald-700 text-white",
+        warn: "bg-amber-400 border-amber-600 text-slate-900",
+        error: "bg-rose-500 border-rose-700 text-white",
+        info: "bg-sky-500 border-sky-700 text-white"
+      };
+      toast.className = `${colors[type] || colors.info} border-b-4 px-4 py-3 rounded-2xl shadow-xl font-extrabold text-sm text-center animate-pop`;
+      toast.textContent = message;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        toast.style.transition = "opacity 0.3s ease";
+        setTimeout(() => toast.remove(), 300);
+      }, 2800);
+    }
+
+    function launchConfetti() {
+      const canvas = document.getElementById("confetti-canvas");
+      canvas.classList.remove("hidden");
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const ctx = canvas.getContext("2d");
+
+      const particles = [];
+      const colors = ["#facc15", "#4ade80", "#38bdf8", "#fb923c", "#f472b6", "#a855f7"];
+      for (let i = 0; i < 85; i++) {
+        particles.push({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height - canvas.height,
+          r: Math.random() * 7 + 4,
+          d: Math.random() * 4 + 2,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          tilt: Math.random() * 10 - 5
+        });
+      }
+
+      let frame = 0;
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles.forEach(p => {
+          ctx.beginPath();
+          ctx.fillStyle = p.color;
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fill();
+          p.y += p.d;
+          p.x += Math.sin(frame * 0.05 + p.tilt) * 1.5;
+        });
+        frame++;
+        if (frame < 120) {
+          requestAnimationFrame(draw);
+        } else {
+          canvas.classList.add("hidden");
+        }
+      }
+      draw();
+    }
+
+    /* =========================================================================
+       7. AUTENTIKASI (LOGIN, REGISTER, GUEST) & PROGRES USER
+       ========================================================================= */
+    function loadInitialData() {
+      try {
+        const savedSettings = localStorage.getItem(STORAGE_SETTINGS_KEY);
+        if (savedSettings) settings = { ...settings, ...JSON.parse(savedSettings) };
+
+        const activeUsername = localStorage.getItem(STORAGE_SESSION_KEY);
+        if (activeUsername) {
+          const users = getAllUsers();
+          if (users[activeUsername]) {
+            currentUser = users[activeUsername];
+            viewState.screen = "lobby";
+          }
+        }
+      } catch (e) {
+        console.warn("Storage unavailable", e);
+      }
+      updateSettingsModalUI();
+      render();
+    }
+
+    function getAllUsers() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_USERS_KEY) || "{}");
+      } catch {
+        return {};
+      }
+    }
+
+    function saveCurrentUser() {
+      if (!currentUser) return;
+      try {
+        const users = getAllUsers();
+        users[currentUser.username] = currentUser;
+        localStorage.setItem(STORAGE_USERS_KEY, JSON.stringify(users));
+        localStorage.setItem(STORAGE_SESSION_KEY, currentUser.username);
+      } catch (e) {
+        console.warn("Failed saving user", e);
+      }
+    }
+
+    function createEmptyProgress() {
+      return {
+        puzzle: { 1: 0, 2: 0, 3: 0, 4: 0 },
+        fishing: { 1: 0, 2: 0, 3: 0, 4: 0 },
+        speaking: { 1: 0, 2: 0, 3: 0, 4: 0 }
+      };
+    }
+
+    function handleRegister(e) {
+      e.preventDefault();
+      playSound("click");
+      const name = document.getElementById("reg-name").value.trim();
+      const grade = document.getElementById("reg-grade").value;
+      const username = document.getElementById("reg-username").value.trim().toLowerCase();
+      const password = document.getElementById("reg-password").value.trim();
+
+      if (!name || !username || !password) {
+        showToast(settings.lang === "id" ? "Lengkapi semua kolom pendaftaran ya!" : "Please fill in all fields!", "warn");
+        return;
+      }
+
+      const users = getAllUsers();
+      if (users[username]) {
+        showToast(settings.lang === "id" ? "Username sudah dipakai, coba nama lain!" : "Username already exists!", "error");
+        return;
+      }
+
+      currentUser = {
+        username,
+        password,
+        name,
+        grade,
+        avatar: viewState.selectedAvatar,
+        stars: 0,
+        progress: createEmptyProgress()
+      };
+
+      saveCurrentUser();
+      playSound("win");
+      showToast(settings.lang === "id" ? `Selamat datang, ${name}! 🎉` : `Welcome, ${name}! 🎉`, "success");
+      viewState.screen = "lobby";
+      render();
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      playSound("click");
+      const username = document.getElementById("login-username").value.trim().toLowerCase();
+      const password = document.getElementById("login-password").value.trim();
+
+      const users = getAllUsers();
+      const found = users[username];
+
+      if (!found || found.password !== password) {
+        showToast(settings.lang === "id" ? "Username atau kata sandi salah!" : "Invalid username or password!", "error");
+        return;
+      }
+
+      currentUser = found;
+      saveCurrentUser();
+      playSound("correct");
+      showToast(settings.lang === "id" ? `Halo kembali, ${currentUser.name}! ⭐` : `Welcome back, ${currentUser.name}! ⭐`, "success");
+      viewState.screen = "lobby";
+      render();
+    }
+
+    function loginAsGuest() {
+      playSound("win");
+      const users = getAllUsers();
+      if (users["tamu_demo"]) {
+        currentUser = users["tamu_demo"];
+      } else {
+        currentUser = {
+          username: "tamu_demo",
+          password: "123",
+          name: settings.lang === "id" ? "Budi Petualang" : "Alex Explorer",
+          grade: "Kelas 2 SD",
+          avatar: "🦁",
+          stars: 3,
+          progress: {
+            puzzle: { 1: 3, 2: 0, 3: 0, 4: 0 },
+            fishing: { 1: 0, 2: 0, 3: 0, 4: 0 },
+            speaking: { 1: 0, 2: 0, 3: 0, 4: 0 }
+          }
+        };
+      }
+      saveCurrentUser();
+      viewState.screen = "lobby";
+      render();
+    }
+
+    function handleLogout() {
+      playSound("click");
+      localStorage.removeItem(STORAGE_SESSION_KEY);
+      currentUser = null;
+      viewState.screen = "auth";
+      render();
+    }
+
+    /* =========================================================================
+       8. PENGATURAN (SETTINGS) & NAVIGASI GAME
+       ========================================================================= */
+    function openSettings() {
+      playSound("click");
+      updateSettingsModalUI();
+      const modal = document.getElementById("settings-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeSettings() {
+      playSound("click");
+      const modal = document.getElementById("settings-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+      render();
+    }
+
+    function openInstallModal() {
+      playSound("click");
+      const m = document.getElementById("install-modal");
+      m.classList.remove("hidden");
+      m.classList.add("flex");
+    }
+
+    function closeInstallModal() {
+      playSound("click");
+      const m = document.getElementById("install-modal");
+      m.classList.add("hidden");
+      m.classList.remove("flex");
+    }
+
+    function saveSettings() {
+      try {
+        localStorage.setItem(STORAGE_SETTINGS_KEY, JSON.stringify(settings));
+      } catch {}
+    }
+
+    function setLanguage(lang) {
+      playSound("click");
+      settings.lang = lang;
+      saveSettings();
+      updateSettingsModalUI();
+      render();
+    }
+
+    function setSpeechSpeed(speed) {
+      playSound("click");
+      settings.speechSpeed = speed;
+      saveSettings();
+      updateSettingsModalUI();
+    }
+
+    function toggleSetting(key) {
+      settings[key] = !settings[key];
+      playSound("click");
+      saveSettings();
+      updateSettingsModalUI();
+      render();
+    }
+
+    function updateSettingsModalUI() {
+      const t = I18N[settings.lang];
+      document.getElementById("set-title").textContent = t.settingsTitle;
+      document.getElementById("set-lang-label").textContent = t.langLabel;
+      document.getElementById("set-sfx-label").textContent = t.sfxLabel;
+      document.getElementById("set-sfx-desc").textContent = t.sfxDesc;
+      document.getElementById("set-speed-label").textContent = t.speedLabel;
+      document.getElementById("lbl-slow").textContent = t.slowText;
+      document.getElementById("lbl-normal").textContent = t.normalText;
+      document.getElementById("set-demo-label").textContent = t.demoLabel;
+      document.getElementById("set-demo-desc").textContent = t.demoDesc;
+      document.getElementById("btn-reset-progress").textContent = t.resetBtn;
+      document.getElementById("btn-close-settings").textContent = t.saveCloseBtn;
+
+      // Bahasa buttons
+      const btnId = document.getElementById("btn-lang-id");
+      const btnEn = document.getElementById("btn-lang-en");
+      btnId.className = `py-2.5 px-3 rounded-xl font-bold text-sm border-2 transition flex items-center justify-center gap-2 ${
+        settings.lang === "id" ? "bg-sky-500 text-white border-sky-600 shadow" : "bg-white text-slate-700 border-slate-200"
+      }`;
+      btnEn.className = `py-2.5 px-3 rounded-xl font-bold text-sm border-2 transition flex items-center justify-center gap-2 ${
+        settings.lang === "en" ? "bg-sky-500 text-white border-sky-600 shadow" : "bg-white text-slate-700 border-slate-200"
+      }`;
+
+      // Speed buttons
+      const btnSlow = document.getElementById("btn-speed-slow");
+      const btnNorm = document.getElementById("btn-speed-normal");
+      btnSlow.className = `py-2 px-3 rounded-xl font-bold text-sm border-2 transition ${
+        settings.speechSpeed === "slow" ? "bg-emerald-500 text-white border-emerald-600 shadow" : "bg-white text-slate-700 border-slate-200"
+      }`;
+      btnNorm.className = `py-2 px-3 rounded-xl font-bold text-sm border-2 transition ${
+        settings.speechSpeed === "normal" ? "bg-emerald-500 text-white border-emerald-600 shadow" : "bg-white text-slate-700 border-slate-200"
+      }`;
+
+      // Toggle switches
+      updateToggleVisual("toggle-sfx", settings.sfx, "bg-amber-500");
+      updateToggleVisual("toggle-unlockAll", settings.unlockAll, "bg-purple-500");
+    }
+
+    function updateToggleVisual(id, isOn, activeBg) {
+      const btn = document.getElementById(id);
+      const knob = btn.querySelector("span");
+      btn.className = `w-16 h-9 rounded-full p-1 transition-colors duration-200 flex items-center ${isOn ? activeBg : "bg-slate-300"}`;
+      knob.style.transform = isOn ? "translateX(28px)" : "translateX(0px)";
+    }
+
+    function confirmResetProgress() {
+      playSound("click");
+      const m = document.getElementById("confirm-modal");
+      m.classList.remove("hidden");
+      m.classList.add("flex");
+    }
+
+    function closeConfirmModal() {
+      const m = document.getElementById("confirm-modal");
+      m.classList.add("hidden");
+      m.classList.remove("flex");
+    }
+
+    function executeResetProgress() {
+      if (currentUser) {
+        currentUser.stars = 0;
+        currentUser.progress = createEmptyProgress();
+        saveCurrentUser();
+      }
+      closeConfirmModal();
+      closeSettings();
+      showToast(settings.lang === "id" ? "Progres bintang berhasil di-reset!" : "Progress has been reset!", "info");
+      render();
+    }
+
+    /* =========================================================================
+       9. ALUR PERMAINAN (LOBBY -> LEVEL SELECT -> PLAY -> RESULT)
+       ========================================================================= */
+    function selectGame(gameKey) {
+      playSound("click");
+      viewState.selectedGame = gameKey;
+      viewState.selectedLevel = 1;
+      viewState.screen = "levels";
+      render();
+    }
+
+    function isLevelUnlocked(gameKey, levelNum) {
+      if (settings.unlockAll) return true;
+      if (levelNum === 1) return true;
+      if (!currentUser) return false;
+      const prevStars = currentUser.progress?.[gameKey]?.[levelNum - 1] || 0;
+      return prevStars >= 1;
+    }
+
+    function chooseLevel(levelNum) {
+      if (!isLevelUnlocked(viewState.selectedGame, levelNum)) {
+        playSound("wrong");
+        showToast(I18N[settings.lang].lockedText, "warn");
+        return;
+      }
+      playSound("pop");
+      viewState.selectedLevel = levelNum;
+      render();
+    }
+
+    function startLevel() {
+      playSound("win");
+      viewState.screen = "play";
+      viewState.qIndex = 0;
+      viewState.hearts = 3;
+      viewState.correctCount = 0;
+      setupCurrentQuestion();
+      render();
+    }
+
+    function setupCurrentQuestion() {
+      const questions = GAME_CONTENT[settings.lang][viewState.selectedGame][viewState.selectedLevel];
+      const q = questions[viewState.qIndex];
+
+      if (viewState.selectedGame === "puzzle") {
+        // Acak potongan kata/suku kata
+        const shuffled = [...q.pieces]
+          .map((word, idx) => ({ id: idx + "-" + word, text: word, used: false }))
+          .sort(() => Math.random() - 0.5);
+        viewState.puzzlePool = shuffled;
+        viewState.puzzleBuilt = [];
+      } else if (viewState.selectedGame === "fishing") {
+        viewState.fishCaught = false;
+        viewState.activeFishIdx = null;
+      } else if (viewState.selectedGame === "speaking") {
+        viewState.isListening = false;
+        viewState.recognizedText = "";
+      }
+    }
+
+    // --- LOGIKA GAME 1: PUZZLE SUSUN KATA ---
+    function pickPuzzlePiece(poolIndex) {
+      const item = viewState.puzzlePool[poolIndex];
+      if (!item || item.used) return;
+      playSound("pop");
+      item.used = true;
+      viewState.puzzleBuilt.push(item);
+      render();
+    }
+
+    function removeBuiltPiece(builtIndex) {
+      playSound("click");
+      const removed = viewState.puzzleBuilt.splice(builtIndex, 1)[0];
+      const orig = viewState.puzzlePool.find(p => p.id === removed.id);
+      if (orig) orig.used = false;
+      render();
+    }
+
+    function resetPuzzlePieces() {
+      playSound("click");
+      viewState.puzzlePool.forEach(p => (p.used = false));
+      viewState.puzzleBuilt = [];
+      render();
+    }
+
+    function checkPuzzleAnswer() {
+      const questions = GAME_CONTENT[settings.lang].puzzle[viewState.selectedLevel];
+      const q = questions[viewState.qIndex];
+
+      if (viewState.puzzleBuilt.length === 0) {
+        showToast(settings.lang === "id" ? "Ketuk kartu kata dulu ya!" : "Tap the word tiles first!", "warn");
+        return;
+      }
+
+      // Level 1 & 2 menggabungkan suku kata tanpa spasi (BU + KU = BUKU), Level 3 & 4 menggabungkan kata dengan spasi
+      const separator = viewState.selectedLevel <= 2 ? "" : " ";
+      const userAnswer = viewState.puzzleBuilt.map(p => p.text).join(separator).trim();
+
+      if (userAnswer === q.target) {
+        speakText(q.target);
+        handleQuestionSuccess();
+      } else {
+        handleQuestionMistake();
+      }
+    }
+
+    // --- LOGIKA GAME 2: MANCING KALIMAT ---
+    function catchFish(fishIdx) {
+      if (viewState.fishCaught) return;
+      playSound("pop");
+      viewState.fishCaught = true;
+      viewState.activeFishIdx = fishIdx;
+
+      const q = GAME_CONTENT[settings.lang].fishing[viewState.selectedLevel][viewState.qIndex];
+      setTimeout(() => speakText(q.sentence), 250);
+      render();
+    }
+
+    function checkFishingOption(isCorrect) {
+      if (isCorrect) {
+        handleQuestionSuccess();
+      } else {
+        handleQuestionMistake();
+      }
+    }
+
+    // --- PENANGANAN JAWABAN BENAR / SALAH ---
+    function handleQuestionSuccess() {
+      playSound("correct");
+      viewState.correctCount++;
+      showToast(I18N[settings.lang].correctMsg, "success");
+
+      const questions = GAME_CONTENT[settings.lang][viewState.selectedGame][viewState.selectedLevel];
+      if (viewState.qIndex + 1 < questions.length) {
+        viewState.qIndex++;
+        setupCurrentQuestion();
+        render();
+      } else {
+        finishLevel(true);
+      }
+    }
+
+    function handleQuestionMistake() {
+      playSound("wrong");
+      viewState.hearts--;
+      showToast(I18N[settings.lang].wrongMsg, "error");
+
+      const card = document.getElementById("gameplay-card");
+      if (card) {
+        card.classList.remove("animate-shake");
+        void card.offsetWidth;
+        card.classList.add("animate-shake");
+      }
+
+      if (viewState.hearts <= 0) {
+        setTimeout(() => finishLevel(false), 500);
+      } else {
+        render();
+      }
+    }
+
+    function finishLevel(isWin) {
+      viewState.screen = "result";
+      viewState.lastWin = isWin;
+
+      if (isWin) {
+        playSound("win");
+        launchConfetti();
+        // Hitung bintang berdasarkan sisa nyawa (3 nyawa = 3 bintang, 2 = 2 bintang, 1 = 1 bintang)
+        const earned = Math.max(1, viewState.hearts);
+        viewState.lastStarsEarned = earned;
+
+        if (currentUser) {
+          const prevBest = currentUser.progress[viewState.selectedGame][viewState.selectedLevel] || 0;
+          if (earned > prevBest) {
+            currentUser.stars += (earned - prevBest);
+            currentUser.progress[viewState.selectedGame][viewState.selectedLevel] = earned;
+            saveCurrentUser();
+          }
+        }
+      } else {
+        viewState.lastStarsEarned = 0;
+      }
+      render();
+    }
+
+    /* =========================================================================
+       10. RENDERING ANTARMUKA (UI COMPONENTS)
+       ========================================================================= */
+    function render() {
+      const app = document.getElementById("app");
+      const t = I18N[settings.lang];
+
+      if (viewState.screen === "auth") {
+        app.innerHTML = renderAuthScreen(t);
+      } else if (viewState.screen === "lobby") {
+        app.innerHTML = renderLobbyScreen(t);
+      } else if (viewState.screen === "levels") {
+        app.innerHTML = renderLevelSelectScreen(t);
+      } else if (viewState.screen === "play") {
+        app.innerHTML = renderGameplayScreen(t);
+      } else if (viewState.screen === "result") {
+        app.innerHTML = renderResultScreen(t);
+      }
+    }
+
+    // --- SCREEN 1: LOGIN & REGISTER ---
+    function renderAuthScreen(t) {
+      const isLogin = viewState.authMode === "login";
+      return `
+        <header class="flex items-center justify-between py-2">
+          <div class="flex items-center gap-2 bg-white/85 backdrop-blur px-3.5 py-1.5 rounded-full shadow border-2 border-sky-200">
+            <span class="text-xl">🏝️</span>
+            <span class="font-game font-bold text-sky-700 text-sm sm:text-base">BacaSeru</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="openInstallModal()" class="bg-white/90 hover:bg-white text-emerald-700 font-extrabold text-xs sm:text-sm px-3 py-2 rounded-full shadow border-2 border-emerald-300 transition">
+              ${t.installHint}
+            </button>
+            <button onclick="openSettings()" class="bg-white/90 hover:bg-white text-slate-700 p-2.5 rounded-full shadow border-2 border-sky-200 transition" title="Settings">
+              ⚙️
+            </button>
+          </div>
+        </header>
+
+        <section class="my-auto py-4 flex flex-col items-center">
+          <!-- Hero Judul Game -->
+          <div class="text-center mb-5 animate-float">
+            <div class="inline-flex items-center justify-center w-20 h-20 sm:w-24 sm:h-24 bg-yellow-300 border-4 border-white rounded-3xl shadow-xl text-5xl sm:text-6xl mb-2">
+              🦉
+            </div>
+            <h1 class="text-4xl sm:text-5xl font-bold text-sky-900 drop-shadow-sm tracking-wide">
+              Baca<span class="text-orange-500">Seru</span>
+            </h1>
+            <p class="text-sky-800 font-extrabold text-sm sm:text-base mt-1 bg-white/75 px-4 py-1 rounded-full inline-block">
+              ${t.tagline}
+            </p>
+          </div>
+
+          <!-- Kartu Form Login / Register -->
+          <div class="bg-white/95 backdrop-blur border-4 border-sky-300 rounded-3xl shadow-2xl w-full max-w-md p-5 sm:p-7 animate-pop">
+            <!-- Tombol Masuk Cepat Tamu / Demo -->
+            <button onclick="loginAsGuest()" class="w-full btn-game btn-yellow text-amber-950 font-black py-3.5 px-4 rounded-2xl text-sm sm:text-base mb-5 flex items-center justify-center gap-2">
+              ${t.guestBtn}
+            </button>
+
+            <div class="relative flex py-1 items-center mb-4">
+              <div class="flex-grow border-t-2 border-slate-200"></div>
+              <span class="flex-shrink mx-3 text-xs font-extrabold text-slate-400 uppercase">${settings.lang === "id" ? "Atau Akun Anak" : "Or Kid Account"}</span>
+              <div class="flex-grow border-t-2 border-slate-200"></div>
+            </div>
+
+            <!-- Tab Switch Login / Register -->
+            <div class="grid grid-cols-2 gap-2 bg-sky-100 p-1.5 rounded-2xl mb-5">
+              <button onclick="viewState.authMode='login'; playSound('click'); render();" class="py-2.5 rounded-xl font-extrabold text-sm transition ${
+                isLogin ? "bg-sky-500 text-white shadow" : "text-sky-700 hover:bg-sky-200/60"
+              }">
+                ${t.loginTab}
+              </button>
+              <button onclick="viewState.authMode='register'; playSound('click'); render();" class="py-2.5 rounded-xl font-extrabold text-sm transition ${
+                !isLogin ? "bg-emerald-500 text-white shadow" : "text-sky-700 hover:bg-sky-200/60"
+              }">
+                ${t.registerTab}
+              </button>
+            </div>
+
+            ${
+              isLogin
+                ? `
+              <form onsubmit="handleLogin(event)" class="space-y-4">
+                <div>
+                  <label class="block text-xs font-extrabold text-slate-600 uppercase mb-1">${t.username}</label>
+                  <input id="login-username" type="text" required placeholder="contoh: budi123" class="w-full px-4 py-3 rounded-2xl border-2 border-sky-200 focus:border-sky-500 focus:outline-none font-bold text-slate-800 bg-sky-50/50" />
+                </div>
+                <div>
+                  <label class="block text-xs font-extrabold text-slate-600 uppercase mb-1">${t.password}</label>
+                  <input id="login-password" type="password" required placeholder="••••••" class="w-full px-4 py-3 rounded-2xl border-2 border-sky-200 focus:border-sky-500 focus:outline-none font-bold text-slate-800 bg-sky-50/50" />
+                </div>
+                <button type="submit" class="w-full btn-game btn-blue text-white font-black py-3.5 rounded-2xl text-base mt-2">
+                  ${t.loginBtn}
+                </button>
+              </form>
+              `
+                : `
+              <form onsubmit="handleRegister(event)" class="space-y-3.5">
+                <div>
+                  <label class="block text-xs font-extrabold text-slate-600 uppercase mb-1">${t.childName}</label>
+                  <input id="reg-name" type="text" required placeholder="Contoh: Siti Aminah" class="w-full px-4 py-2.5 rounded-2xl border-2 border-emerald-200 focus:border-emerald-500 focus:outline-none font-bold text-slate-800 bg-emerald-50/40" />
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs font-extrabold text-slate-600 uppercase mb-1">${t.grade}</label>
+                    <select id="reg-grade" class="w-full px-3 py-2.5 rounded-2xl border-2 border-emerald-200 focus:border-emerald-500 focus:outline-none font-bold text-slate-800 bg-emerald-50/40">
+                      <option value="Kelas 1 SD">Kelas 1 SD</option>
+                      <option value="Kelas 2 SD">Kelas 2 SD</option>
+                      <option value="Kelas 3 SD">Kelas 3 SD</option>
+                      <option value="Kelas 4 SD">Kelas 4 SD</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-extrabold text-slate-600 uppercase mb-1">${t.username}</label>
+                    <input id="reg-username" type="text" required placeholder="siti_sd" class="w-full px-3 py-2.5 rounded-2xl border-2 border-emerald-200 focus:border-emerald-500 focus:outline-none font-bold text-slate-800 bg-emerald-50/40" />
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-xs font-extrabold text-slate-600 uppercase mb-1">${t.password}</label>
+                  <input id="reg-password" type="password" required placeholder="Buat kata sandi" class="w-full px-4 py-2.5 rounded-2xl border-2 border-emerald-200 focus:border-emerald-500 focus:outline-none font-bold text-slate-800 bg-emerald-50/40" />
+                </div>
+                <div>
+                  <label class="block text-xs font-extrabold text-slate-600 uppercase mb-1.5">${t.chooseAvatar}</label>
+                  <div class="grid grid-cols-8 gap-1.5">
+                    ${AVATARS.map(
+                      av => `
+                      <button type="button" onclick="viewState.selectedAvatar='${av}'; playSound('pop'); render();" class="aspect-square rounded-xl text-xl flex items-center justify-center border-2 transition ${
+                        viewState.selectedAvatar === av ? "bg-yellow-300 border-orange-500 scale-110 shadow" : "bg-slate-100 border-transparent hover:bg-slate-200"
+                      }">
+                        ${av}
+                      </button>
+                    `
+                    ).join("")}
+                  </div>
+                </div>
+                <button type="submit" class="w-full btn-game btn-green text-white font-black py-3.5 rounded-2xl text-base mt-2">
+                  ${t.registerBtn}
+                </button>
+              </form>
+              `
+            }
+          </div>
+        </section>
+
+        <footer class="text-center text-xs font-bold text-emerald-950/75 py-2">
+          BacaSeru EdTech • Literasi Anak Indonesia
+        </footer>
+      `;
+    }
+
+    // --- HEADER PROFIL PEMAIN (DIGUNAKAN DI LOBBY & LEVEL SELECT) ---
+    function renderTopBar(t) {
+      return `
+        <header class="bg-white/95 backdrop-blur border-4 border-sky-300 rounded-3xl p-3 sm:px-5 shadow-lg flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-yellow-300 to-orange-400 border-2 border-white shadow flex items-center justify-center text-3xl">
+              ${currentUser.avatar}
+            </div>
+            <div>
+              <div class="text-xs font-extrabold text-sky-600">${t.welcomeBack}</div>
+              <div class="font-game font-bold text-lg sm:text-xl text-slate-800 leading-tight">${currentUser.name}</div>
+              <span class="inline-block text-[11px] font-extrabold bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full">
+                🎒 ${currentUser.grade}
+              </span>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 sm:gap-3 ml-auto">
+            <!-- Total Bintang -->
+            <div class="bg-amber-100 border-2 border-amber-300 px-3.5 py-1.5 rounded-2xl flex items-center gap-1.5 shadow-inner">
+              <span class="text-xl">⭐</span>
+              <span class="font-game font-bold text-amber-800 text-base sm:text-lg">${currentUser.stars}</span>
+            </div>
+
+            <!-- Tombol Setting -->
+            <button onclick="openSettings()" class="btn-game bg-sky-100 hover:bg-sky-200 border-2 border-sky-300 p-2.5 rounded-2xl text-lg" title="Setting">
+              ⚙️
+            </button>
+
+            <!-- Tombol Logout -->
+            <button onclick="handleLogout()" class="btn-game bg-rose-100 hover:bg-rose-200 border-2 border-rose-300 px-3 py-2 rounded-2xl text-rose-700 font-extrabold text-xs sm:text-sm" title="${t.logout}">
+              🚪 <span class="hidden sm:inline">${t.logout}</span>
+            </button>
+          </div>
+        </header>
+      `;
+    }
+
+    // --- SCREEN 2: LOBBY UTAMA / PILIHAN PERMAINAN ---
+    function renderLobbyScreen(t) {
+      const calcGameStars = (gKey) => {
+        const p = currentUser.progress?.[gKey] || {};
+        return (p[1] || 0) + (p[2] || 0) + (p[3] || 0) + (p[4] || 0);
+      };
+
+      const games = [
+        {
+          key: "puzzle",
+          title: t.game1Title,
+          desc: t.game1Desc,
+          badge: t.game1Badge,
+          icon: "🧩",
+          cardBg: "from-amber-100 to-orange-100 border-orange-300",
+          btnClass: "btn-orange",
+          stars: calcGameStars("puzzle")
+        },
+        {
+          key: "fishing",
+          title: t.game2Title,
+          desc: t.game2Desc,
+          badge: t.game2Badge,
+          icon: "🎣",
+          cardBg: "from-sky-100 to-cyan-100 border-sky-300",
+          btnClass: "btn-blue",
+          stars: calcGameStars("fishing")
+        },
+        {
+          key: "speaking",
+          title: t.game3Title,
+          desc: t.game3Desc,
+          badge: t.game3Badge,
+          icon: "🎙️",
+          cardBg: "from-emerald-100 to-teal-100 border-emerald-300",
+          btnClass: "btn-green",
+          stars: calcGameStars("speaking")
+        }
+      ];
+
+      return `
+        ${renderTopBar(t)}
+
+        <section class="my-auto py-5">
+          <div class="text-center mb-6">
+            <h2 class="text-2xl sm:text-4xl font-bold text-sky-950 drop-shadow-sm">
+              🗺️ ${t.chooseGame}
+            </h2>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+            ${games
+              .map(
+                g => `
+              <div onclick="selectGame('${g.key}')" class="cursor-pointer bg-gradient-to-b ${g.cardBg} border-4 rounded-3xl p-5 shadow-xl hover:-translate-y-1.5 transition-all duration-200 flex flex-col justify-between group">
+                <div>
+                  <div class="flex items-center justify-between mb-3">
+                    <span class="bg-white/90 px-3 py-1 rounded-full text-xs font-black text-slate-700 shadow-sm">
+                      ${g.badge}
+                    </span>
+                    <span class="bg-yellow-300/90 px-2.5 py-1 rounded-full text-xs font-black text-amber-900">
+                      ⭐ ${g.stars}/12
+                    </span>
+                  </div>
+
+                  <div class="w-20 h-20 mx-auto my-3 bg-white rounded-3xl shadow-md flex items-center justify-center text-5xl group-hover:scale-110 transition-transform">
+                    ${g.icon}
+                  </div>
+
+                  <h3 class="text-xl sm:text-2xl font-bold text-slate-800 text-center mb-2">
+                    ${g.title}
+                  </h3>
+                  <p class="text-sm font-bold text-slate-600 text-center leading-relaxed mb-5">
+                    ${g.desc}
+                  </p>
+                </div>
+
+                <button class="w-full btn-game ${g.btnClass} text-white font-black py-3 rounded-2xl text-base tracking-wide">
+                  ▶ ${t.playBtn}
+                </button>
+              </div>
+            `
+              )
+              .join("")}
+          </div>
+        </section>
+
+        <div class="text-center py-2">
+          <button onclick="openInstallModal()" class="inline-flex items-center gap-2 bg-white/85 hover:bg-white text-emerald-800 font-extrabold text-xs sm:text-sm px-4 py-2 rounded-full shadow border-2 border-emerald-300">
+            ${t.installHint}
+          </button>
+        </div>
+      `;
+    }
+
+    // --- SCREEN 3: PEMILIHAN LEVEL & TOMBOL PLAY ---
+    function renderLevelSelectScreen(t) {
+      const gameMeta = {
+        puzzle: { title: t.game1Title, icon: "🧩", color: "text-orange-600" },
+        fishing: { title: t.game2Title, icon: "🎣", color: "text-sky-600" },
+        speaking: { title: t.game3Title, icon: "🎙️", color: "text-emerald-600" }
+      }[viewState.selectedGame];
+
+      const levels = [
+        { num: 1, name: t.level1Name, emoji: "🌱" },
+        { num: 2, name: t.level2Name, emoji: "🌿" },
+        { num: 3, name: t.level3Name, emoji: "🌳" },
+        { num: 4, name: t.level4Name, emoji: "🏆" }
+      ];
+
+      return `
+        ${renderTopBar(t)}
+
+        <section class="my-auto py-4">
+          <div class="bg-white/95 backdrop-blur border-4 border-sky-300 rounded-3xl p-5 sm:p-7 shadow-2xl max-w-3xl mx-auto animate-pop">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+              <button onclick="viewState.screen='lobby'; playSound('click'); render();" class="btn-game bg-slate-100 hover:bg-slate-200 border-2 border-slate-300 px-4 py-2 rounded-2xl font-extrabold text-sm text-slate-700">
+                ⬅ ${t.backLobby}
+              </button>
+              <div class="flex items-center gap-2">
+                <span class="text-3xl">${gameMeta.icon}</span>
+                <h2 class="text-xl sm:text-2xl font-bold ${gameMeta.color}">${gameMeta.title}</h2>
+              </div>
+            </div>
+
+            <p class="text-center font-extrabold text-slate-500 text-sm mb-4">${t.selectLevel}</p>
+
+            <!-- Grid Kartu Level -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mb-6">
+              ${levels
+                .map(lvl => {
+                  const unlocked = isLevelUnlocked(viewState.selectedGame, lvl.num);
+                  const stars = currentUser.progress?.[viewState.selectedGame]?.[lvl.num] || 0;
+                  const isSelected = viewState.selectedLevel === lvl.num;
+
+                  return `
+                  <div onclick="chooseLevel(${lvl.num})" class="cursor-pointer rounded-2xl p-4 border-4 transition-all flex items-center justify-between ${
+                    !unlocked
+                      ? "bg-slate-100 border-slate-300 opacity-75"
+                      : isSelected
+                      ? "bg-yellow-50 border-amber-400 shadow-lg scale-[1.02]"
+                      : "bg-sky-50/70 border-sky-200 hover:border-sky-400"
+                  }">
+                    <div class="flex items-center gap-3">
+                      <div class="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl font-black ${
+                        unlocked ? "bg-white shadow text-sky-700" : "bg-slate-200 text-slate-500"
+                      }">
+                        ${unlocked ? lvl.emoji : "🔒"}
+                      </div>
+                      <div>
+                        <div class="font-bold text-slate-800 text-base">${lvl.name}</div>
+                        <div class="text-xs font-extrabold ${unlocked ? "text-emerald-600" : "text-slate-500"}">
+                          ${unlocked ? (settings.lang === "id" ? "Siap Dimainkan" : "Ready to Play") : t.lockedText}
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- Indikator Bintang -->
+                    <div class="flex gap-0.5 text-lg">
+                      ${[1, 2, 3]
+                        .map(s => `<span class="${s <= stars ? "opacity-100" : "opacity-25 grayscale"}">⭐</span>`)
+                        .join("")}
+                    </div>
+                  </div>
+                `;
+                })
+                .join("")}
+            </div>
+
+            <!-- Tombol Besar PLAY -->
+            <button onclick="startLevel()" class="w-full btn-game btn-green text-white font-game font-bold text-xl sm:text-2xl py-4 rounded-3xl tracking-wider shadow-xl flex items-center justify-center gap-3">
+              <span>▶</span> ${t.playBtn} (Level ${viewState.selectedLevel})
+            </button>
+          </div>
+        </section>
+
+        <div></div>
+      `;
+    }
+
+    // --- SCREEN 4: ARENA BERMAIN (GAMEPLAY) ---
+    function renderGameplayScreen(t) {
+      const questions = GAME_CONTENT[settings.lang][viewState.selectedGame][viewState.selectedLevel];
+      const q = questions[viewState.qIndex];
+      const totalQ = questions.length;
+
+      return `
+        <!-- HUD Atas Permainan -->
+        <header class="bg-white/95 border-4 border-sky-300 rounded-3xl p-3 sm:px-5 shadow-md flex items-center justify-between gap-2">
+          <button onclick="viewState.screen='levels'; playSound('click'); render();" class="bg-slate-100 hover:bg-slate-200 border-2 border-slate-300 px-3 py-1.5 rounded-2xl font-extrabold text-xs sm:text-sm text-slate-700">
+            ⏸ Level
+          </button>
+
+          <!-- Progress Bar Soal -->
+          <div class="flex-1 max-w-xs mx-2">
+            <div class="flex justify-between text-xs font-extrabold text-sky-800 mb-1">
+              <span>Level ${viewState.selectedLevel}</span>
+              <span>${t.questionOf} ${viewState.qIndex + 1} / ${totalQ}</span>
+            </div>
+            <div class="w-full h-3.5 bg-sky-100 rounded-full overflow-hidden border border-sky-300">
+              <div class="h-full bg-gradient-to-r from-emerald-400 to-green-500 transition-all duration-300" style="width: ${((viewState.qIndex + 1) / totalQ) * 100}%"></div>
+            </div>
+          </div>
+
+          <!-- Nyawa / Hati -->
+          <div class="flex items-center gap-1 bg-rose-50 border-2 border-rose-200 px-3 py-1 rounded-2xl">
+            ${[1, 2, 3]
+              .map(h => `<span class="text-lg sm:text-xl transition-transform ${h <= viewState.hearts ? "scale-100" : "opacity-25 grayscale scale-75"}">❤️</span>`)
+              .join("")}
+          </div>
+        </header>
+
+        <!-- Konten Utama Mini-Game -->
+        <section id="gameplay-card" class="my-auto py-4">
+          ${
+            viewState.selectedGame === "puzzle"
+              ? renderPuzzleBoard(q, t)
+              : viewState.selectedGame === "fishing"
+              ? renderFishingBoard(q, t)
+              : renderSpeakingBoard(q, t)
+          }
+        </section>
+
+        <div></div>
+      `;
+    }
+
+    // --- BOARD GAME 1: PUZZLE SUSUN KATA & KALIMAT ---
+    function renderPuzzleBoard(q, t) {
+      return `
+        <div class="bg-white/95 border-4 border-orange-300 rounded-3xl p-5 sm:p-7 shadow-2xl max-w-2xl mx-auto text-center animate-pop">
+          <div class="inline-flex items-center gap-2 bg-orange-100 text-orange-800 font-extrabold text-xs sm:text-sm px-4 py-1.5 rounded-full mb-3">
+            🧩 ${t.game1Title}
+          </div>
+
+          <!-- Petunjuk & Tombol Dengarkan -->
+          <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-4 mb-5 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div class="text-base sm:text-lg font-extrabold text-slate-800">
+              ${q.hint}
+            </div>
+            <button onclick="speakText('${q.target}')" class="btn-game btn-blue text-white font-extrabold text-xs sm:text-sm px-4 py-2.5 rounded-2xl flex items-center gap-1.5 shrink-0">
+              🔊 ${t.listenWord}
+            </button>
+          </div>
+
+          <!-- Area Kotak Jawaban Tersusun -->
+          <div class="min-h-[76px] bg-sky-50 border-4 border-dashed border-sky-300 rounded-2xl p-3 mb-5 flex flex-wrap items-center justify-center gap-2.5">
+            ${
+              viewState.puzzleBuilt.length === 0
+                ? `<span class="text-sky-400 font-extrabold text-sm">${
+                    settings.lang === "id" ? "Ketuk kartu di bawah untuk menyusun..." : "Tap cards below to build..."
+                  }</span>`
+                : viewState.puzzleBuilt
+                    .map(
+                      (item, idx) => `
+                    <button onclick="removeBuiltPiece(${idx})" class="btn-game bg-yellow-300 border-2 border-amber-500 text-slate-900 font-game font-bold text-xl sm:text-2xl px-4 py-2.5 rounded-2xl animate-pop">
+                      ${item.text}
+                    </button>
+                  `
+                    )
+                    .join("")
+            }
+          </div>
+
+          <!-- Pilihan Kartu Acak -->
+          <div class="flex flex-wrap items-center justify-center gap-3 mb-6">
+            ${viewState.puzzlePool
+              .map(
+                (item, idx) => `
+              <button onclick="pickPuzzlePiece(${idx})" ${item.used ? "disabled" : ""} class="btn-game font-game font-bold text-xl sm:text-2xl px-5 py-3 rounded-2xl border-2 transition ${
+                  item.used
+                    ? "bg-slate-200 border-slate-300 text-slate-400 opacity-40 cursor-not-allowed"
+                    : "bg-white border-orange-400 text-orange-700 hover:bg-orange-50"
+                }">
+                ${item.text}
+              </button>
+            `
+              )
+              .join("")}
+          </div>
+
+          <!-- Tombol Aksi -->
+          <div class="flex flex-col sm:flex-row gap-3">
+            <button onclick="resetPuzzlePieces()" class="sm:w-1/3 py-3 rounded-2xl bg-slate-200 hover:bg-slate-300 font-extrabold text-slate-700 text-sm">
+              🔄 ${t.clearAnswer}
+            </button>
+            <button onclick="checkPuzzleAnswer()" class="sm:w-2/3 btn-game btn-green text-white font-black py-3.5 rounded-2xl text-base sm:text-lg">
+              ✔ ${t.checkAnswer}
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    // --- BOARD GAME 2: MANCING KALIMAT ---
+    function renderFishingBoard(q, t) {
+      const fishes = [
+        { icon: "🐠", top: "22%", left: "16%", delay: "0s" },
+        { icon: "🐡", top: "55%", left: "46%", delay: "-1.2s" },
+        { icon: "🐟", top: "28%", left: "74%", delay: "-2.1s" }
+      ];
+
+      return `
+        <div class="bg-white/95 border-4 border-sky-400 rounded-3xl p-5 sm:p-6 shadow-2xl max-w-2xl mx-auto text-center animate-pop">
+          <div class="inline-flex items-center gap-2 bg-sky-100 text-sky-800 font-extrabold text-xs sm:text-sm px-4 py-1.5 rounded-full mb-3">
+            🎣 ${t.game2Title}
+          </div>
+
+          ${
+            !viewState.fishCaught
+              ? `
+            <p class="font-extrabold text-slate-700 text-base sm:text-lg mb-3">
+              ${t.tapFishHint}
+            </p>
+            <!-- Kolam Ikan Interaktif -->
+            <div class="pond-water h-64 sm:h-72 rounded-3xl border-4 border-sky-600 shadow-inner relative mx-auto">
+              <div class="absolute top-2 left-1/2 -translate-x-1/2 text-3xl">🪝</div>
+              ${fishes
+                .map(
+                  (f, idx) => `
+                <button onclick="catchFish(${idx})" style="top: ${f.top}; left: ${f.left}; animation-delay: ${f.delay};" class="animate-float absolute bg-white/25 hover:bg-white/45 backdrop-blur-sm border-2 border-white/60 rounded-full w-16 h-16 sm:w-20 sm:h-20 flex flex-col items-center justify-center shadow-lg transition transform hover:scale-110 active:scale-95">
+                  <span class="text-3xl sm:text-4xl">${f.icon}</span>
+                  <span class="text-[10px] font-black text-white bg-sky-900/60 px-2 rounded-full">📜 Baca</span>
+                </button>
+              `
+                )
+                .join("")}
+            </div>
+            `
+              : `
+            <!-- Gulungan Kertas Kalimat yang Terpancing -->
+            <div class="animate-pop">
+              <div class="text-sm font-black text-emerald-600 mb-2">${t.fishCaught} 🐟✨</div>
+              <div class="bg-amber-50 border-4 border-amber-300 rounded-3xl p-4 sm:p-5 mb-4 shadow-inner">
+                <div class="font-game font-bold text-2xl sm:text-3xl text-slate-900 tracking-wide mb-3">
+                  "${q.sentence}"
+                </div>
+                <button onclick="speakText('${q.sentence}')" class="btn-game btn-blue text-white font-extrabold text-sm px-5 py-2.5 rounded-2xl inline-flex items-center gap-2">
+                  🔊 ${t.listenWord}
+                </button>
+              </div>
+
+              <p class="text-xs sm:text-sm font-extrabold text-slate-600 mb-3">
+                ${t.readSentencePrompt}
+              </p>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                ${q.options
+                  .map(
+                    opt => `
+                  <button onclick="checkFishingOption(${opt.correct})" class="btn-game bg-white hover:bg-sky-50 border-3 border-sky-300 rounded-2xl p-3.5 flex flex-col items-center gap-1.5 shadow">
+                    <span class="text-4xl">${opt.icon}</span>
+                    <span class="font-extrabold text-xs sm:text-sm text-slate-800">${opt.text}</span>
+                  </button>
+                `
+                  )
+                  .join("")}
+              </div>
+            </div>
+            `
+          }
+        </div>
+      `;
+    }
+
+    // --- BOARD GAME 3: LATIHAN BICARA & MENGEJA ---
+    function renderSpeakingBoard(q, t) {
+      const pillColors = [
+        "bg-rose-100 text-rose-800 border-rose-300",
+        "bg-sky-100 text-sky-800 border-sky-300",
+        "bg-amber-100 text-amber-800 border-amber-300",
+        "bg-emerald-100 text-emerald-800 border-emerald-300",
+        "bg-purple-100 text-purple-800 border-purple-300"
+      ];
+
+      return `
+        <div class="bg-white/95 border-4 border-emerald-400 rounded-3xl p-5 sm:p-7 shadow-2xl max-w-2xl mx-auto text-center animate-pop">
+          <div class="inline-flex items-center gap-2 bg-emerald-100 text-emerald-800 font-extrabold text-xs sm:text-sm px-4 py-1.5 rounded-full mb-3">
+            🎙️ ${t.game3Title}
+          </div>
+
+          <div class="text-6xl my-2 animate-float">${q.emoji}</div>
+
+          <!-- Teks Utama -->
+          <h3 class="font-game font-bold text-2xl sm:text-4xl text-slate-900 tracking-wide mb-3">
+            ${q.text}
+          </h3>
+
+          <!-- Pemenggalan Suku Kata Warna-Warni -->
+          <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-3 mb-5">
+            <div class="text-xs font-extrabold text-slate-500 uppercase mb-2">${t.syllableBreakdown}</div>
+            <div class="flex flex-wrap items-center justify-center gap-2">
+              ${q.syllables
+                .map((syl, idx) =>
+                  syl === "•"
+                    ? `<span class="text-slate-400 font-black px-1">•</span>`
+                    : `<button onclick="speakText('${syl.replace(/-/g, "")}')" class="${
+                        pillColors[idx % pillColors.length]
+                      } border-2 font-game font-bold text-lg sm:text-xl px-3.5 py-1.5 rounded-xl hover:scale-105 transition">
+                        ${syl}
+                      </button>`
+                )
+                .join("")}
+            </div>
+          </div>
+
+          <!-- Tombol Dengarkan & Rekam Suara -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+            <button onclick="speakText('${q.text}')" class="btn-game btn-blue text-white font-extrabold py-3.5 px-4 rounded-2xl text-sm sm:text-base flex items-center justify-center gap-2">
+              🔊 ${t.listenWord}
+            </button>
+
+            <button onclick="startSpeechRecognition('${q.text}')" class="btn-game ${
+              viewState.isListening ? "bg-rose-500 mic-recording" : "btn-purple"
+            } text-white font-extrabold py-3.5 px-4 rounded-2xl text-sm sm:text-base flex items-center justify-center gap-2">
+              ${viewState.isListening ? t.listeningSpeak : t.startSpeak}
+            </button>
+          </div>
+
+          ${
+            viewState.recognizedText
+              ? `<div class="mb-4 text-xs font-extrabold bg-amber-100 text-amber-900 py-2 px-3 rounded-xl">
+                  ${t.youSaid} "${viewState.recognizedText}"
+                </div>`
+              : ""
+          }
+
+          <!-- Tombol Konfirmasi Manual (Ramah Anak & Offline-Friendly) -->
+          <button onclick="handleQuestionSuccess()" class="w-full btn-game btn-green text-white font-black py-3.5 rounded-2xl text-base">
+            ${t.manualReadBtn}
+          </button>
+        </div>
+      `;
+    }
+
+    // --- SCREEN 5: HASIL LEVEL (LEVEL COMPLETE / GAME OVER) ---
+    function renderResultScreen(t) {
+      const isWin = viewState.lastWin;
+      const hasNextLevel = viewState.selectedLevel < 4;
+
+      return `
+        <div class="my-auto py-6 flex items-center justify-center">
+          <div class="bg-white/95 border-4 ${
+            isWin ? "border-yellow-400" : "border-rose-400"
+          } rounded-3xl p-6 sm:p-8 shadow-2xl max-w-md w-full text-center animate-pop">
+            <div class="text-6xl sm:text-7xl mb-3 animate-float">
+              ${isWin ? "🏆" : "🥺"}
+            </div>
+
+            <h2 class="text-2xl sm:text-3xl font-bold ${isWin ? "text-emerald-600" : "text-rose-600"} mb-2">
+              ${isWin ? t.levelComplete : t.gameOver}
+            </h2>
+
+            <p class="text-sm font-extrabold text-slate-600 mb-5">
+              Level ${viewState.selectedLevel} • ${currentUser.name}
+            </p>
+
+            <!-- Tampilan Perolehan Bintang -->
+            <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-4 mb-6">
+              <div class="text-xs font-extrabold text-amber-800 uppercase mb-2">${t.earnedStars}</div>
+              <div class="flex justify-center gap-3 text-4xl sm:text-5xl">
+                ${[1, 2, 3]
+                  .map(
+                    s =>
+                      `<span class="transition-all ${
+                        s <= viewState.lastStarsEarned ? "scale-110 drop-shadow" : "opacity-25 grayscale"
+                      }">⭐</span>`
+                  )
+                  .join("")}
+              </div>
+            </div>
+
+            <div class="space-y-3">
+              ${
+                isWin && hasNextLevel
+                  ? `<button onclick="viewState.selectedLevel++; startLevel();" class="w-full btn-game btn-green text-white font-black py-3.5 rounded-2xl text-base sm:text-lg">
+                      ${t.nextLevel}
+                    </button>`
+                  : ""
+              }
+
+              <button onclick="startLevel()" class="w-full btn-game btn-yellow text-amber-950 font-black py-3.5 rounded-2xl text-base">
+                ${t.retryLevel}
+              </button>
+
+              <button onclick="viewState.screen='lobby'; playSound('click'); render();" class="w-full py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 font-extrabold text-slate-700 text-sm">
+                🏠 ${t.backLobby}
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // Inisialisasi Aplikasi saat Halaman Dimuat
+    window.onload = function () {
+      loadInitialData();
+    };
+  </script>
+</body>
+</html>
